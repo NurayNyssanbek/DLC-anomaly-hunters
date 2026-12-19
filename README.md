@@ -62,15 +62,16 @@ scikit-learn receives `random_state=SEED`.
 | Leakage check | feature-vector hashes: overlap train/val/test = 0/0/0 |
 
 ## 5. Hardware and run time (data part)
-Measured on a Linux VM with 2 vCPU and 7 GB RAM, Python 3.13, no GPU:
+Run on a MacBook Air (Apple Silicon, 8 CPU cores, no GPU), macOS, Python 3.13 (Anaconda),
+pandas 2.2.3, numpy 2.1.3, Jupyter Notebook 7:
 
-| Step | Time | Peak RAM |
-|---|---|---|
-| `01_data_audit.ipynb` | ~40 s | ~3 GB |
-| `02_cleaning_and_splits.ipynb` (incl. cache + manifest) | ~80 s | ~4 GB |
-| `prepare_data()` from cache | ~15 s | ~2 GB |
+| Step | Time |
+|---|---|
+| `01_data_audit.ipynb` (loading the 8 CSV files alone: ~80 s) | ~3.5 min |
+| `02_cleaning_and_splits.ipynb` (incl. cache + manifest) | ~4 min |
+| `prepare_data()` from cache | < 1 min |
 
-8 GB RAM is enough. Archive MD5 checked: `4f83860afbf29cac8163854095bf6cf7`.
+Archive MD5 checked: `4f83860afbf29cac8163854095bf6cf7`.
 
 ## 6. Outputs of the data part
 | File | Content |
@@ -81,7 +82,3 @@ Measured on a Linux VM with 2 vCPU and 7 GB RAM, Python 3.13, no GPU:
 | `report/person1_sections.tex` / `.md` | Data + Method (data part) + answers to Task 1–2 questions |
 | `report/figures/fig_label_distribution_per_day.png` | Fig. 1 of the report |
 | `screenshots/Fig_A1 … Fig_A9` | Appendix A evidence for Tasks 1–2 (teammates continue from A10) |
-
-Screenshots are regenerated with
-`python notebooks/render_screenshots.py screenshots notebooks/01_data_audit.ipynb notebooks/02_cleaning_and_splits.ipynb`
-(needs `playwright` + `playwright install chromium`).

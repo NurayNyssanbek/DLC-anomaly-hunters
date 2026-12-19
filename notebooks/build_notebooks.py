@@ -292,9 +292,9 @@ print(f"\\nFeature columns: {n_cols_before} -> {len(P.feature_columns(df))}")
   negative. These rules use no statistics of the data, so applying them before the split cannot leak.
 """),
     code("""
-before = sorted(df["Label"].unique().astype(str))
+before = sorted(map(str, df["Label"].unique()))
 df = P.repair_labels(df)
-after = sorted(df["Label"].unique().astype(str))
+after = sorted(map(str, df["Label"].unique()))
 print("Changed labels:")
 for a, b in zip(before, after):
     if a != b:
@@ -338,6 +338,7 @@ splits = P.split(df, seed=P.SEED)
 sizes = pd.DataFrame({k: {"rows": len(v), "share_%": round(100*len(v)/len(df), 2),
                           "benign (0)": int((v["y"]==0).sum()), "attack (1)": int((v["y"]==1).sum()),
                           "attack_%": round(100*v["y"].mean(), 3)} for k, v in splits.items()}).T
+sizes = sizes.astype({"rows": int, "benign (0)": int, "attack (1)": int})
 display(sizes)
 per_label_split = pd.DataFrame({k: v["Label"].value_counts() for k, v in splits.items()}).fillna(0).astype(int)
 per_label_split["total"] = per_label_split.sum(axis=1)

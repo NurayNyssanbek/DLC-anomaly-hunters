@@ -13,7 +13,7 @@ We use the `MachineLearningCSV.zip` archive of CIC-IDS2017 [1], verified with th
 (`4f83860afbf29cac8163854095bf6cf7`). It holds eight CSV files, one per capture session (Monday to Friday),
 with 2,830,743 flows, 78 CICFlowMeter features and a `Label` column. The task is binary: BENIGN = 0 and
 every attack label = 1; the original label is kept for per-attack analysis. Numeric columns are read as
-`float32` (0.98 GB in memory). Attacks make up 19.70 % of the raw rows, but the class sizes differ by
+`float32`. Attacks make up 19.70 % of the raw rows, but the class sizes differ by
 five orders of magnitude: BENIGN has 2,273,097 flows, while Infiltration, SQL Injection and Heartbleed have
 only 36, 21 and 11 (Fig. 1, Fig. A1). Monday contains benign traffic only.
 
