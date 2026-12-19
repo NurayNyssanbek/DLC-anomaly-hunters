@@ -1,0 +1,11 @@
+Finding,Quantity,Conclusion
+Exact duplicate rows,"331,200 rows (11.70 %)",Most dangerous: a random split puts copies in train and test. Remove BEFORE splitting.
+Conflicting duplicates,"719 vectors / 7,144 rows; 719 benign-vs-attack","Same input, different labels: label noise or unresolvable flows. Drop all of them."
+NaN values,"1,358 cells in 1 columns",Division by zero duration. Impute with a median fitted on train only.
+Infinity values,"4,376 cells in 2 columns","Rate features with zero duration. Convert to NaN, then impute (train-fitted)."
+Negative values,"2,446,321 cells in 13 columns",Impossible physically; Init_Win_bytes = -1 means 'not observed'. Flag + clip at 0.
+Constant columns,"8: Bwd PSH Flags, Bwd URG Flags, Fwd Avg Bytes/Bulk, Fwd Avg Packets/Bulk, Fwd Avg Bulk Rate, Bwd Avg Bytes/Bulk, Bwd Avg Packets/Bulk, Bwd Avg Bulk Rate",No information. Removed by a VarianceThreshold fitted on train.
+Identical columns,"8 groups, 14 redundant columns",Exact copies (incl. Fwd Header Length.1). Drop copies before deduplication.
+Destination Port,"53,805 distinct ports",Shortcut feature: attacks in the testbed hit fixed ports. Drop it.
+Broken label strings,3 labels,Invalid byte for the dash in web-attack labels. Repair to '-'.
+Class imbalance,"attacks 19.70 %; smallest: Infiltration (36), Web Attack � Sql Injection (21), Heartbleed (11)","Use PR-AUC, class weights; rare attacks reported as counts only."

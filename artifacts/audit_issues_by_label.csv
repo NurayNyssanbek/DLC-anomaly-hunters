@@ -1,0 +1,16 @@
+,rows,exact_dup_rows,conflict_rows,rows_with_NaN,rows_with_Inf,unique_rows_left,dup_%
+BENIGN,2273097,199417,766,409,1777,2073680,8.77
+Bot,1966,13,0,0,10,1953,0.66
+DDoS,128027,11,6,0,2,128016,0.01
+DoS GoldenEye,10293,11,0,0,0,10282,0.11
+DoS Hulk,231073,58224,5317,949,949,172849,25.2
+DoS Slowhttptest,5499,271,0,0,0,5228,4.93
+DoS slowloris,5796,422,2,0,0,5374,7.28
+FTP-Patator,7938,2005,0,0,3,5933,25.26
+Heartbleed,11,0,0,0,0,11,0.0
+Infiltration,36,0,0,0,0,36,0.0
+PortScan,158930,68111,1053,0,126,90819,42.86
+SSH-Patator,5897,2678,0,0,0,3219,45.41
+Web Attack � Brute Force,1507,37,0,0,0,1470,2.46
+Web Attack � Sql Injection,21,0,0,0,0,21,0.0
+Web Attack � XSS,652,0,0,0,0,652,0.0

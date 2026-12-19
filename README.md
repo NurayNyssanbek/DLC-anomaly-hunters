@@ -1,0 +1,87 @@
+# DLC Assignment 1 — Leakage-Free Data Preparation and MLP-Based Intrusion Detection
+
+> Data part (Task 1 + Task 2) — Person 1. Persons 2 and 3 extend this README with their sections
+> (baselines, leakage experiment, MLP, evaluation).
+
+## 1. Data
+* Dataset: **CIC-IDS2017, `MachineLearningCSV.zip`** from the official page
+  <https://www.unb.ca/cic/datasets/ids-2017.html> → "Download this dataset" → `CIC-IDS-2017/CSVs/`.
+  Download `MachineLearningCSV.md5` too.
+* Verify and unpack (the md5 file lists the archive under its original name `MachineLearningCVE.zip`):
+  ```bash
+  cd data
+  md5sum MachineLearningCSV.zip          # must equal the hash in MachineLearningCSV.md5
+  unzip MachineLearningCSV.zip           # creates data/MachineLearningCVE/ with 8 CSV files
+  ```
+* Expected layout:
+  ```
+  data/MachineLearningCVE/*.csv     (8 files, NOT committed — see .gitignore)
+  data/processed/{train,val,test}.parquet   (created by notebook 02 / prepare_data())
+  artifacts/split_manifest.csv.gz   (committed: row id, split, feature hash, label)
+  ```
+* Another location can be used with `export CICIDS_DIR=/path/to/MachineLearningCVE`.
+* The dataset is never uploaded to Moodle or to the repository.
+
+## 2. Run order
+```bash
+pip install -r requirements.txt
+jupyter nbconvert --to notebook --execute --inplace notebooks/01_data_audit.ipynb
+jupyter nbconvert --to notebook --execute --inplace notebooks/02_cleaning_and_splits.ipynb
+```
+or open them in Jupyter and run top to bottom.
+
+Teammates (Tasks 3–6) only need:
+```python
+import sys; sys.path.insert(0, "src")
+from prepare_data import prepare_data
+d = prepare_data()     # first call builds the cache from the CSVs, later calls are fast
+X_train, y_train, X_val, y_val, X_test, y_test = (d[k] for k in
+    ("X_train", "y_train", "X_val", "y_val", "X_test", "y_test"))
+label_test = d["label_test"]   # original attack names for per-attack recall
+```
+`d["pipeline"]` is the fitted preprocessing pipeline (also saved as `artifacts/preprocessor.joblib`).
+For the naive pipeline of Task 6, use `P.load_raw_no_dedup()` (all raw rows, no cleaning) from the same module.
+The archive MD5 is checked by `P.verify_md5()` at the top of notebook 01.
+
+## 3. Seeds
+`SEED = 42` (`src/prepare_data.py`). `set_seeds()` fixes Python `random`, NumPy and PyTorch;
+scikit-learn receives `random_state=SEED`.
+
+## 4. Data decisions (details in the report)
+| Step | Decision |
+|---|---|
+| Redundant columns | drop every exact copy of another column (incl. `Fwd Header Length.1`) |
+| Destination Port | dropped (shortcut feature) |
+| Labels | broken dash in web-attack labels repaired to `-` |
+| Inf | converted to NaN, imputed by the train-fitted median |
+| Negative values | `Init_Win_bytes_*` get a 0/1 `_neg` flag; all negatives clipped at 0 |
+| Exact duplicates | removed before splitting |
+| Conflicting duplicates | all rows of such feature vectors removed |
+| Split | 70/15/15, stratified by original label, seed 42 |
+| Preprocessing | median imputation → log1p → drop constant features → StandardScaler, fitted on train only |
+| Leakage check | feature-vector hashes: overlap train/val/test = 0/0/0 |
+
+## 5. Hardware and run time (data part)
+Measured on a Linux VM with 2 vCPU and 7 GB RAM, Python 3.13, no GPU:
+
+| Step | Time | Peak RAM |
+|---|---|---|
+| `01_data_audit.ipynb` | ~40 s | ~3 GB |
+| `02_cleaning_and_splits.ipynb` (incl. cache + manifest) | ~80 s | ~4 GB |
+| `prepare_data()` from cache | ~15 s | ~2 GB |
+
+8 GB RAM is enough. Archive MD5 checked: `4f83860afbf29cac8163854095bf6cf7`.
+
+## 6. Outputs of the data part
+| File | Content |
+|---|---|
+| `artifacts/audit_table.csv`, `audit_issues_by_day.csv`, `audit_issues_by_label.csv` | audit results (Task 1) |
+| `artifacts/preprocessor.joblib` | preprocessing pipeline fitted on train only |
+| `artifacts/split_manifest.csv.gz` | row id, split, feature hash, label for all 2,199,160 kept rows |
+| `report/person1_sections.tex` / `.md` | Data + Method (data part) + answers to Task 1–2 questions |
+| `report/figures/fig_label_distribution_per_day.png` | Fig. 1 of the report |
+| `screenshots/Fig_A1 … Fig_A9` | Appendix A evidence for Tasks 1–2 (teammates continue from A10) |
+
+Screenshots are regenerated with
+`python notebooks/render_screenshots.py screenshots notebooks/01_data_audit.ipynb notebooks/02_cleaning_and_splits.ipynb`
+(needs `playwright` + `playwright install chromium`).

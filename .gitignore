@@ -1,0 +1,8 @@
+# dataset and derived data must NOT be committed
+data/
+*.zip
+*.parquet
+screenshots/_html/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
