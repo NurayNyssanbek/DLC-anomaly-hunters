@@ -82,3 +82,26 @@ Archive MD5 checked: `4f83860afbf29cac8163854095bf6cf7`.
 | `report/person1_sections.tex` / `.md` | Data + Method (data part) + answers to Task 1–2 questions |
 | `report/figures/fig_label_distribution_per_day.png` | Fig. 1 of the report |
 | `screenshots/Fig_A1 … Fig_A9` | Appendix A evidence for Tasks 1–2 (teammates continue from A10) |
+
+---
+
+## 7. Baselines and leakage experiment (Task 3 + Task 6) — Person 2
+Run after notebook 02 (needs the cached splits):
+```bash
+jupyter nbconvert --to notebook --execute --inplace notebooks/03_baselines.ipynb
+# ... Person 3: Task 4 (MLP) and Task 5 (writes artifacts/test_metrics.csv) ...
+jupyter nbconvert --to notebook --execute --inplace notebooks/06_leakage_experiment.ipynb
+```
+* `src/evaluation.py` — shared metrics for all models: `pr_auc`, `choose_threshold`
+  (team rule: maximum F1 on validation), `compute_metrics` (PR-AUC, ROC-AUC, F1, precision,
+  recall, FPR, accuracy), `time_inference` (seconds per 10,000 flows).
+* Notebook 03 never touches the test set. It saves `artifacts/models/{LogisticRegression,HistGradientBoosting}.joblib`
+  (not committed, rebuilt by the notebook), `baseline_tuning_*.csv`, `baseline_best_params.json`, `baseline_costs.csv`.
+* Notebook 06 needs `artifacts/test_metrics.csv` from Task 5 with a `model` column and the
+  `compute_metrics` keys as columns (row `HistGradientBoosting` is used as the clean result).
+* Screenshots: Fig. A10–A11 (Task 3), Fig. A20–A22 (Task 6).
+
+| Step | Time on our hardware |
+|---|---|
+| `03_baselines.ipynb` | _fill in after the run_ |
+| `06_leakage_experiment.ipynb` | _fill in after the run_ |

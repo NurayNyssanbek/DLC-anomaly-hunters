@@ -15,6 +15,12 @@ FIGS = {
     "figA7": "Fig_A7_Task2_split_sizes_and_label_counts",
     "figA8": "Fig_A8_Task2_preprocessing_pipeline_fit_on_train",
     "figA9": "Fig_A9_Task2_overlap_check_between_splits",
+    # Person 2 (Task 3 and Task 6); Person 3 uses figA12-figA19 for Tasks 4-5
+    "figA10": "Fig_A10_Task3_logreg_hyperparameter_search",
+    "figA11": "Fig_A11_Task3_hgb_hyperparameter_search",
+    "figA20": "Fig_A20_Task6_naive_pipeline_code",
+    "figA21": "Fig_A21_Task6_test_rows_with_copy_in_train",
+    "figA22": "Fig_A22_Task6_naive_vs_clean_metrics",
 }
 
 out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
