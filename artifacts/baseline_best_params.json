@@ -3,7 +3,7 @@
     "C": 100.0
   },
   "HistGradientBoosting": {
-    "learning_rate": 0.2,
-    "max_leaf_nodes": 31
+    "learning_rate": 0.05,
+    "max_leaf_nodes": 127
   }
 }

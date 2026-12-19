@@ -1,0 +1,4 @@
+learning_rate,max_leaf_nodes,val_PR_AUC_full_train
+0.05,127,0.99995
+0.1,31,0.99356
+0.2,31,0.99079
