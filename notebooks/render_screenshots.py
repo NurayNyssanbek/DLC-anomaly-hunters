@@ -18,6 +18,9 @@ FIGS = {
     # Person 2 (Task 3 and Task 6); Person 3 uses figA12-figA19 for Tasks 4-5
     "figA10": "Fig_A10_Task3_logreg_hyperparameter_search",
     "figA11": "Fig_A11_Task3_hgb_hyperparameter_search",
+    "figA17": "Fig_A17_Task5_test_metric_table_all_models",
+    "figA18": "Fig_A18_Task5_confusion_matrix_best_model",
+    "figA19": "Fig_A19_Task5_recall_per_attack_label",
     "figA20": "Fig_A20_Task6_naive_pipeline_code",
     "figA21": "Fig_A21_Task6_test_rows_with_copy_in_train",
     "figA22": "Fig_A22_Task6_naive_vs_clean_metrics",

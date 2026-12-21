@@ -18,7 +18,6 @@ import numpy as np
 from sklearn.metrics import (
     average_precision_score,
     confusion_matrix,
-    precision_recall_curve,
     roc_auc_score,
 )
 
@@ -29,12 +28,23 @@ def pr_auc(y_true, scores) -> float:
 
 
 def choose_threshold(y_val, scores_val) -> float:
-    """Threshold with the highest F1 on the validation set."""
-    precision, recall, thresholds = precision_recall_curve(y_val, scores_val)
-    # the last precision/recall pair has no threshold
-    p, r = precision[:-1], recall[:-1]
-    f1 = np.divide(2 * p * r, p + r, out=np.zeros_like(p), where=(p + r) > 0)
-    return float(thresholds[int(np.argmax(f1))])
+    """Threshold with the highest F1 on the validation set.
+
+    Same rule and same threshold grid as Person 3's MLP evaluation (Task 5):
+    197 candidate thresholds from 0.01 to 0.99, keep the one with the best validation F1.
+    """
+    y_val = np.asarray(y_val).astype(int)
+    scores_val = np.asarray(scores_val)
+    best_t, best_f1 = 0.5, -1.0
+    for t in np.linspace(0.01, 0.99, 197):
+        pred = scores_val >= t
+        tp = int(np.sum(pred & (y_val == 1)))
+        fp = int(np.sum(pred & (y_val == 0)))
+        fn = int(np.sum(~pred & (y_val == 1)))
+        f1 = 2 * tp / (2 * tp + fp + fn) if (2 * tp + fp + fn) else 0.0
+        if f1 > best_f1:
+            best_f1, best_t = f1, float(t)
+    return best_t
 
 
 def compute_metrics(y_true, scores, threshold: float) -> dict:

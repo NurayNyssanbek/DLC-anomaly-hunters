@@ -88,10 +88,16 @@ Archive MD5 checked: `4f83860afbf29cac8163854095bf6cf7`.
 ## 7. Baselines and leakage experiment (Task 3 + Task 6) — Person 2
 Run after notebook 02 (needs the cached splits):
 ```bash
-jupyter nbconvert --to notebook --execute --inplace notebooks/03_baselines.ipynb
-# ... Person 3: Task 4 (MLP) and Task 5 (writes artifacts/test_metrics.csv) ...
-jupyter nbconvert --to notebook --execute --inplace notebooks/06_leakage_experiment.ipynb
+jupyter nbconvert --to notebook --execute --inplace notebooks/03_baselines.ipynb            # Task 3
+jupyter nbconvert --to notebook --execute --inplace Part_C/task4_task5_mlp_evaluation.ipynb  # Task 4 (Person 3)
+jupyter nbconvert --to notebook --execute --inplace notebooks/05_test_evaluation_all_models.ipynb  # Task 5, all models
+jupyter nbconvert --to notebook --execute --inplace notebooks/06_leakage_experiment.ipynb   # Task 6
 ```
+(On Windows use `py -m jupyter ...`.)
+* Notebook 05 retrains the Task 4 MLP with the same code (`Part_C/training.py`) and configuration,
+  saves the checkpoints to `artifacts/models/`, compares the seeds on validation, chooses one threshold
+  per model on validation and evaluates LogReg, HistGradientBoosting and the MLP **once** on the test set.
+  It writes `artifacts/test_metrics.csv`, `test_recall_per_attack.csv`, `test_soc_cost_summary.csv`.
 * `src/evaluation.py` — shared metrics for all models: `pr_auc`, `choose_threshold`
   (team rule: maximum F1 on validation), `compute_metrics` (PR-AUC, ROC-AUC, F1, precision,
   recall, FPR, accuracy), `time_inference` (seconds per 10,000 flows).
@@ -99,9 +105,10 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/06_leakage_experim
   (not committed, rebuilt by the notebook), `baseline_tuning_*.csv`, `baseline_best_params.json`, `baseline_costs.csv`.
 * Notebook 06 needs `artifacts/test_metrics.csv` from Task 5 with a `model` column and the
   `compute_metrics` keys as columns (row `HistGradientBoosting` is used as the clean result).
-* Screenshots: Fig. A10–A11 (Task 3), Fig. A20–A22 (Task 6).
+* Screenshots: Fig. A10–A11 (Task 3), Fig. A17–A19 (Task 5), Fig. A20–A22 (Task 6).
 
 | Step | Time on our hardware |
 |---|---|
 | `03_baselines.ipynb` | _fill in after the run_ |
+| `05_test_evaluation_all_models.ipynb` (incl. 3 MLP trainings) | _fill in after the run_ |
 | `06_leakage_experiment.ipynb` | _fill in after the run_ |

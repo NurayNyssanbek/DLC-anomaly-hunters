@@ -1,0 +1,15 @@
+label,test examples,LogisticRegression detected,LogisticRegression recall,HistGradientBoosting detected,HistGradientBoosting recall,MLP detected,MLP recall
+DoS Hulk,25903,25159 / 25903,0.9713,25855 / 25903,0.9981,25731 / 25903,0.9934
+DDoS,19202,19169 / 19202,0.9983,19199 / 19202,0.9998,19189 / 19202,0.9993
+DoS GoldenEye,1542,1147 / 1542,0.7438,1540 / 1542,0.9987,1517 / 1542,0.9838
+FTP-Patator,890,499 / 890,0.5607,885 / 890,0.9944,884 / 890,0.9933
+DoS slowloris,806,681 / 806,0.8449,800 / 806,0.9926,798 / 806,0.9901
+DoS Slowhttptest,784,674 / 784,0.8597,780 / 784,0.9949,777 / 784,0.9911
+SSH-Patator,483,22 / 483,0.0455,482 / 483,0.9979,444 / 483,0.9193
+PortScan,278,134 / 278,0.482,276 / 278,0.9928,276 / 278,0.9928
+Web Attack - Brute Force,220,0 / 220,0.0,209 / 220,0.95,187 / 220,0.85
+Bot,210,0 / 210,0.0,129 / 210,0.6143,106 / 210,0.5048
+Web Attack - XSS,98,0 / 98,0.0,90 / 98,0.9184,91 / 98,0.9286
+Infiltration,6,0 / 6,,2 / 6,,0 / 6,
+Web Attack - Sql Injection,3,0 / 3,,2 / 3,,0 / 3,
+Heartbleed,2,0 / 2,,2 / 2,,2 / 2,
