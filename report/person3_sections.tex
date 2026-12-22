@@ -1,0 +1,190 @@
+% ============================================================================
+% Person 3 (MLP: Task 4 + Task 5) -- sections for the IEEE conference template
+% Needs in the preamble: \usepackage{graphicx,booktabs,array}
+% Put report/figures/ and screenshots/ next to main.tex in Overleaf.
+% All test-set numbers come from notebooks/05_test_evaluation_all_models.ipynb
+% (artifacts/test_metrics.csv, test_recall_per_attack.csv, test_soc_cost_summary.csv),
+% NOT from the standalone Part_C/task4_task5_mlp_evaluation.ipynb draft run.
+% Evidence: Fig. A12--A19.
+% ============================================================================
+
+\subsection{MLP architecture and training (Task 4)}
+
+The neural detector (\texttt{MLPClassifier}, \texttt{Part\_C/mlp\_model.py}) is a fully connected network
+with two hidden layers (128 and 64 units), ReLU activations and dropout ($p=0.3$) after each hidden layer,
+ending in a single output logit (Fig.~A12). A raw logit paired with \texttt{nn.BCEWithLogitsLoss}, rather
+than a sigmoid followed by \texttt{BCELoss}, is more numerically stable. The model has
+\textbf{16{,}641 trainable parameters}.
+
+Class imbalance (train set: 235{,}325~/~1{,}539{,}412 $\approx$ 15.29\,\% attacks) is handled with
+$\mathrm{pos\_weight} = n_{\text{neg}} / n_{\text{pos}} = 1{,}304{,}087 / 235{,}325 \approx 5.54$ in
+\texttt{BCEWithLogitsLoss}, computed from the \textbf{training split only}. This makes a missed attack cost
+the loss roughly 5.5 times more than a false alarm, without altering the data itself, and introduces no
+leakage from validation or test.
+
+The model is optimised with Adam (lr $=10^{-3}$, weight decay $=10^{-4}$), batch size 1024
+(\texttt{Part\_C/training.py}). Training stops early when validation PR-AUC has not improved by at least
+$10^{-4}$ for 10 consecutive epochs (Fig.~A13--A14), and the restored checkpoint is the one with the best
+validation PR-AUC, never the last epoch's weights. All sources of randomness (Python \texttt{random},
+NumPy, PyTorch CPU/CUDA) are fixed per run.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{Part_C/learning_curves.png}
+  \caption{Training/validation loss and validation PR-AUC per epoch (best seed).}
+  \label{fig:learningcurves}
+\end{figure}
+
+Fig.~\ref{fig:learningcurves} shows training/validation BCE loss and validation PR-AUC per epoch. Training
+loss falls from $\approx 0.094$ to $\approx 0.025$; validation loss stays below it throughout and flattens
+near 0.019--0.020, with no sign of overfitting. Validation PR-AUC rises sharply in the first 2--3 epochs
+($0.9985 \to {>}0.9993$) and then plateaus around 0.9994--0.9996 until early stopping, typically between
+epoch 18 and 20.
+
+To check training stability, the configuration was trained independently with three random seeds on the
+author's own hardware (Fig.~A16):
+
+\begin{table}[t]
+  \caption{MLP training stability across seeds (author's hardware)}
+  \label{tab:seeds}
+  \centering
+  \small
+  \begin{tabular}{ccccc}
+    \toprule
+    Seed & Val PR-AUC & Test PR-AUC & Train (s) & Inf./10k (ms) \\
+    \midrule
+    0 & 0.9995 & 0.9994 & 542.8 & 2.11 \\
+    1 & 0.9995 & 0.9995 & 596.2 & 2.05 \\
+    2 & 0.9995 & 0.9995 & 594.8 & 2.05 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Test PR-AUC: mean $=0.9995$, std $\approx 0.0001$ across seeds -- convergence does not depend meaningfully on
+weight initialisation or batch order.
+
+\textit{Note on two evaluation runs.} This configuration was later retrained with the same code and seeds
+inside the team's shared evaluation notebook (\texttt{notebooks/05\_test\_evaluation\_all\_models.ipynb}),
+which also trains the baselines and performs the single, official test-set evaluation for Task~5. That run
+reports a training time of 1{,}062.8\,s for the selected checkpoint -- higher than Table~\ref{tab:seeds}
+because it ran on different hardware, not because the model or data changed. All Results numbers below use
+the \textbf{official, committed} run (\texttt{artifacts/test\_metrics.csv}) so that every number matches a
+screenshot and the notebook output exactly.
+
+\section{Results (Task 5)}
+
+\subsection{Threshold selection and test-set comparison}
+
+One decision threshold per model was chosen on the \textbf{validation set} by the maximum-F1 rule and
+applied, unchanged, to the test set exactly once (Fig.~A17): 0.76 for Logistic Regression, 0.845 for
+HistGradientBoosting, 0.79 for the MLP.
+
+\begin{table*}[t]
+  \caption{Test-set metrics, all three models (one evaluation each)}
+  \label{tab:results}
+  \centering
+  \small
+  \begin{tabular}{lccccccc}
+    \toprule
+    Model & PR-AUC & ROC-AUC & F1 & Precision & Recall & FPR & Train (s) \\
+    \midrule
+    Logistic Regression & 0.9763 & 0.9957 & 0.9349 & 0.9283 & 0.9417 & 0.01313 & 155.0 \\
+    \textbf{HistGradientBoosting} & \textbf{0.9999} & \textbf{0.99999} & \textbf{0.9972} & \textbf{0.9980} & \textbf{0.9965} & \textbf{0.00037} & 153.4 \\
+    MLP & 0.9995 & 0.9999 & 0.9931 & 0.9946 & 0.9916 & 0.00097 & 1062.8 \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+By PR-AUC -- the assignment's primary metric -- \textbf{HistGradientBoosting is the best model}, ahead of
+the MLP (0.99994 vs 0.99945) and well ahead of Logistic Regression (0.9763). Its confusion matrix (Fig.~A18)
+is TN~$=279{,}345$, FP~$=102$, FN~$=176$, TP~$=50{,}251$.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.85\columnwidth]{figures/fig_confusion_matrix_best_model.png}
+  \caption{HistGradientBoosting confusion matrix, test set, threshold $=0.845$.}
+  \label{fig:cm}
+\end{figure}
+
+\subsection{Is the MLP worth its computational cost?}
+
+No, not on this dataset. HistGradientBoosting matches or beats the MLP on every test-set metric while
+training roughly 7$\times$ faster (153\,s vs 1{,}063\,s). The MLP's only practical advantage is per-flow
+inference latency: 0.0102\,s per 10,000 flows versus 0.148\,s for HistGradientBoosting -- the tree ensemble
+is about 73$\times$ slower at inference than Logistic Regression and 14.5$\times$ slower than the MLP. That
+difference is invisible in an offline evaluation, but could matter in a near-real-time SOC pipeline, which
+is the honest trade-off to report rather than a simple ``MLP loses.''
+
+\subsection{Per-attack recall and error analysis (best model: HistGradientBoosting)}
+
+Aggregate recall (99.65\,\%) hides weaker spots (Fig.~A19): \textbf{Bot} recall is only 61.4\,\% (129/210),
+well below every other class; the next-weakest are \textbf{Web Attack -- Brute Force} at 95.0\,\% (209/220)
+and \textbf{Web Attack -- XSS} at 91.8\,\% (90/98). Heartbleed (2/2), Web Attack -- SQL Injection (2/3) and
+Infiltration (2/6) have too few test examples for their recall to be meaningful.
+
+HistGradientBoosting misses 176 attacks and raises 102 false alarms. Missed attacks concentrate in
+\textbf{Bot} (81 of 210, 38.6\,\%) and, to a much smaller extent, DoS Hulk (48/25{,}903, 0.2\,\%), Web
+Attack -- Brute Force (11/220, 5.0\,\%) and Web Attack -- XSS (8/98, 8.2\,\%). Median feature values show
+missed attacks (false negatives) resemble benign traffic -- low \texttt{Flow Bytes/s} ($\approx 17.6$ vs
+$\approx 3{,}769$ for correctly rejected benign flows) and low \texttt{Flow Packets/s} ($\approx 6.0$) --
+consistent with Bot's short, low-volume beacon-like traffic deliberately resembling background flows.
+
+\subsection{Operational interpretation of FPR}
+
+For 1,000,000 flows/day, FPR translates into: 13{,}130 false alerts/day (Logistic Regression), 365/day
+(HistGradientBoosting), 970/day (MLP). The MLP would generate roughly $2.7\times$ more false alarms per day
+than the tree model despite a comparable detection rate.
+
+\subsection{Is the vendor's 99.9\,\% accuracy claim meaningful?}
+
+No. With $\approx 84.7\,\%$ of test flows benign, a trivial ``always benign'' classifier already scores
+84.7\,\% accuracy. Even HistGradientBoosting, the strongest model here, reaches 99.92\,\% accuracy while
+still missing 38.6\,\% of Bot traffic. A meaningful claim needs PR-AUC, per-attack recall, and leakage-free
+splits (Task~2) -- none of which a bare accuracy number provides.
+
+\subsection*{Answers to the Task 4 and Task 5 questions}
+
+\textbf{What does \texttt{pos\_weight} change in the loss, and how did you choose its value?}
+It multiplies the positive (attack) class's loss contribution by $n_{\text{neg}}/n_{\text{pos}} \approx 5.54$,
+computed from train only, so a missed attack costs $\approx 5.5\times$ more than a false alarm, without
+touching held-out data.
+
+\textbf{Why is early stopping done on the validation set and never on the test set?}
+Stopping on a test-set metric would fit the stopping point to the test set itself, making the reported test
+performance reflect that tuning rather than genuine generalisation. Validation exists so the test set stays
+untouched until the single, final evaluation Task~5 requires.
+
+\textbf{How large is the variation between seeds, and what does it mean for comparing models?}
+Test PR-AUC across three seeds: mean 0.9995, std $\approx 0.0001$. The MLP--HistGradientBoosting gap
+($\approx 0.0005$) is about five times this noise floor, so it is unlikely to be random; a gap of 0.0001
+between two models would not be distinguishable from seed noise.
+
+\textbf{Why is PR-AUC the primary metric here and not accuracy?}
+With $\approx 84.7\,\%$ benign test flows, a classifier that flags nothing already reaches 84.7\,\% accuracy.
+PR-AUC summarises precision/recall on the rare attack class across thresholds and is not inflated by the
+benign majority.
+
+\textbf{Your FPR on the test set means how many false alarms per day for a SOC that sees 1 million flows per day?}
+365/day for HistGradientBoosting, 970/day for the MLP, 13{,}130/day for Logistic Regression -- more than an
+order of magnitude apart between weakest and strongest model.
+
+\textbf{Is the vendor's claim of 99.9\,\% accuracy meaningful? Explain using your own results.}
+No: our best model already reaches 99.92\,\% accuracy while missing 38.6\,\% of Bot traffic, which accuracy
+alone cannot reveal because benign flows dominate the test set.
+
+\subsection*{Appendix A captions (Person 3)}
+\begin{itemize}
+  \item Fig.~A12. Task 4: MLP model class (two hidden layers, ReLU, dropout; 16{,}641 parameters).
+  \item Fig.~A13. Task 4: training loop with early stopping, seed 0 (console log, part 1).
+  \item Fig.~A14. Task 4: training loop with early stopping, seeds 1--2 (console log, part 2).
+  \item Fig.~A15. Task 4: learning curves -- training/validation loss and validation PR-AUC per epoch.
+  \item Fig.~A16. Task 4: three-seed test PR-AUC (mean/std), parameter count, training/inference time.
+  \item Fig.~A17. Task 5: test-set evaluation cell and metric table, all three models.
+  \item Fig.~A18. Task 5: confusion matrix of the best model (HistGradientBoosting), threshold $=0.845$.
+  \item Fig.~A19. Task 5: recall per attack label, all three models, with detected/total counts.
+\end{itemize}
+
+\textit{Note: Fig.~A17--A19 must come from \texttt{notebooks/05\_test\_evaluation\_all\_models.ipynb} (the
+official, merged, three-model run), not from \texttt{Part\_C/task4\_task5\_mlp\_evaluation.ipynb} (an
+earlier MLP-only draft). The draft names the MLP as best model at threshold 0.895, which contradicts this
+report's Table~\ref{tab:results}.}
